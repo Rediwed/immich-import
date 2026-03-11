@@ -24,6 +24,12 @@ A Bash script for bulk-importing photos into [Immich](https://immich.app/) from 
 - An [ntfy.sh](https://ntfy.sh/) topic (self-hosted or public)
 - A running [Immich](https://immich.app/) instance
 
+## Deploy
+
+```bash
+git clone https://github.com/Rediwed/immich-import.git && cd immich-import && cp immich-import.example.conf immich-import.conf && $EDITOR immich-import.conf
+```
+
 ## Setup
 
 ```bash
@@ -60,16 +66,31 @@ PROGRESS_INTERVAL=20 DRY_RUN=1 bash immich-import.sh
 TEST_NOTIFY=1 bash immich-import.sh
 ```
 
-## Priority: env var > immich-import.conf > built-in default
+## Configuration Priority
+
+Settings are applied in this order (highest to lowest priority):
+1. **Environment variable** (set inline or exported in your shell)
+2. **`immich-import.conf`** (your local config file)
+3. **Built-in default** (fallback value defined in the script)
+
+A value set via environment variable always wins, even if the same key is defined in the config file.
 
 ## Notifications
 
-Progress notifications show:
+Push notifications are sent to your configured `NTFY_TOPIC` at key points during the import:
+
+- **Import started** — lists all phases about to run
+- **Progress pings** — sent every `PROGRESS_INTERVAL` seconds (default 30 min) while a phase is running, showing live per-phase stats
+- **Phase complete** — sent when each takeout ZIP or folder finishes, with a full stats breakdown
+- **Next phase announcement** — sent before each new phase begins
+- **Final summary** — sent when all phases are done
+
+**Progress ping** (sent periodically during a phase):
 ```
 ⏳ Phase 2/5: Folder: Camera Roll — Immich read 43%, Assets found: 1204, Upload errors: 0, Uploaded 521
 ```
 
-Final summary:
+**Final summary** (sent when the entire import completes):
 ```
 🎉 Import done in 47m — ↑3761 new, 16791 dupes, 0 errors
 Phase 1/3 — Takeout: takeout-001.zip (12m): ↑1204 new, 8230 dupes, 0 errors / 9434 assets
