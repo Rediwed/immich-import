@@ -1,0 +1,5 @@
+# Actual config (contains secrets — never commit this)
+immich-import.conf
+
+# Log files
+immich-import-*.log
